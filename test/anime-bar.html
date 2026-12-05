@@ -12,11 +12,26 @@
       --disable-gpu --virtual-time-budget=15000 --dump-dom \
       http://anime-sama.localhost:8765/test/anime-bar.html | grep result
   Attendu : bar=true | seek=10 | back=0 | next_ep=2 | played_after_next=true | ads_fired=0 |
-            countdown=⏭ 5 s | auto_next_ep=3 | prev_ep=2 | ads_fired_end=0
+            countdown=⏭ 5 s | auto_next_ep=3 | prev_ep=2 | fullscreen_kept=true | ads_fired_end=0
 -->
 <meta charset="utf-8" />
 <body>
   <script>
+    let fullscreenEl = null;
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => fullscreenEl,
+    });
+    document.documentElement.requestFullscreen = function () {
+      fullscreenEl = this;
+      document.dispatchEvent(new Event('fullscreenchange'));
+      return Promise.resolve();
+    };
+    document.exitFullscreen = () => {
+      fullscreenEl = null;
+      document.dispatchEvent(new Event('fullscreenchange'));
+      return Promise.resolve();
+    };
     window.chrome = {
       runtime: { getManifest: () => ({ version: 'test' }) },
       storage: {
@@ -63,6 +78,7 @@
       setTimeout(() => {
         const seek = document.getElementById('playerDF').contentWindow.now();
         btn('back').click();
+        btn('fs').click();
         btn('next').click();
         const nextEp = ep;
         // la page relance la lecture du nouvel épisode à partir de 2 s
@@ -76,12 +92,22 @@
             setTimeout(() => {
               const autoEp = ep;
               btn('prev').click();
-              const pre = document.createElement('pre');
-              pre.id = 'result';
-              pre.textContent =
-                `bar=${!!host} | seek=${seek} | back=${back} | next_ep=${nextEp} | played_after_next=${played} | ads_fired=${ads} | ` +
-                `countdown=${countdown} | auto_next_ep=${autoEp} | prev_ep=${ep} | ads_fired_end=${ads}`;
-              document.body.appendChild(pre);
+              const oldFrame = document.getElementById('playerDF');
+              const newFrame = document.createElement('iframe');
+              newFrame.id = 'playerDF';
+              newFrame.setAttribute('allowfullscreen', '');
+              oldFrame.replaceWith(newFrame);
+              setTimeout(() => {
+                const fullscreenKept =
+                  document.fullscreenElement === document.documentElement &&
+                  newFrame.parentElement.classList.contains('skipintro-fs');
+                const pre = document.createElement('pre');
+                pre.id = 'result';
+                pre.textContent =
+                  `bar=${!!host} | seek=${seek} | back=${back} | next_ep=${nextEp} | played_after_next=${played} | ads_fired=${ads} | ` +
+                  `countdown=${countdown} | auto_next_ep=${autoEp} | prev_ep=${ep} | fullscreen_kept=${fullscreenKept} | ads_fired_end=${ads}`;
+                document.body.appendChild(pre);
+              }, 1200);
             }, 6000);
           }, 200);
         }, 3500);

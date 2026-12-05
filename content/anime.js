@@ -158,7 +158,9 @@
     const target = f && f.tagName === 'IFRAME' ? f.parentElement : f;
     if (!target) return;
     target.classList.add('skipintro-fs');
-    target.requestFullscreen().catch(() => {});
+    document.documentElement.requestFullscreen().catch(() => {
+      target.classList.remove('skipintro-fs');
+    });
   }
 
   // 5-second countdown on the "Suivant" button, cancellable. An episode is
@@ -287,6 +289,12 @@
   // scrolled away) → bottom-centre of the window.
   function place() {
     const f = playerFrame();
+    const target = f && f.tagName === 'IFRAME' ? f.parentElement : f;
+    const keepFullscreen = document.fullscreenElement === document.documentElement;
+    document.querySelectorAll('.skipintro-fs').forEach((el) => {
+      if (!keepFullscreen || el !== target) el.classList.remove('skipintro-fs');
+    });
+    if (keepFullscreen && target) target.classList.add('skipintro-fs');
     const r = f && f.getBoundingClientRect();
     const onScreen = r && r.width > 300 && r.bottom > 120 && r.top < innerHeight - 60;
     const centre = onScreen ? r.left + r.width / 2 : innerWidth / 2;
@@ -316,6 +324,8 @@
     const style = document.createElement('style');
     style.textContent = `
       .skipintro-fs { background: #000 !important; }
+      .skipintro-fs { position: fixed !important; inset: 0 !important; width: 100vw !important;
+        height: 100vh !important; z-index: 2147483646 !important; }
       .skipintro-fs > iframe, .skipintro-fs > video { width: 100% !important; height: 100% !important; }
     `;
     document.head.appendChild(style);

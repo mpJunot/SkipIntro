@@ -96,9 +96,10 @@ pour la page, le script de l'iframe signale chaque mouvement à la page.
   Une seule fois par épisode ; revenir en arrière hors du générique l'annule.
 - **Voiranime** n'affiche son lecteur qu'après un captcha : la barre apparaît dès
   qu'il y a une liste d'épisodes (`select#episodes`), sans attendre le lecteur.
-- **Plein écran** : posé sur le parent de l'iframe, qui reçoit aussi la barre ;
-  Anime-Sama remplace l'iframe à chaque épisode mais garde le parent, donc le
-  plein écran tient au « Suivant ».
+- **Plein écran** : le document reste l'élément plein écran et le parent du
+  lecteur est étiré sur la fenêtre. Si Anime-Sama remplace l'iframe au
+  changement d'épisode, la barre applique à nouveau cette mise en page au
+  nouveau lecteur ; le plein écran reste actif.
 
 Ces sites changent souvent de domaine : ils sont reconnus au nom, toutes extensions confondues.
 
@@ -163,7 +164,7 @@ Attendu : `injected=true | visible_default=true | hidden_after_off=true | visibl
 `test/fullscreen-keep.html` vérifie la préemption et le repli, et
 `test/disney-skip.html` que le bouton Disney+ caché dans le shadow DOM est bien
 cliqué, `test/prime-skip.html` les boutons intro et épisode suivant de Prime Video, `test/anime-bar.html` la barre
-Anime-Sama, servi via `http://anime-sama.localhost:8765/` (voir l'en-tête du fichier ; attendu `bar=true | seek=10 | back=0 | next_ep=2 | played_after_next=true | ads_fired=0 | countdown=⏭ 5 s | auto_next_ep=3 | prev_ep=2 | ads_fired_end=0`)
+Anime-Sama, servi via `http://anime-sama.localhost:8765/` (voir l'en-tête du fichier ; attendu `bar=true | seek=10 | back=0 | next_ep=2 | played_after_next=true | ads_fired=0 | countdown=⏭ 5 s | auto_next_ep=3 | prev_ep=2 | fullscreen_kept=true | ads_fired_end=0`)
 (celui-ci attend le cooldown de 2,5 s : `--virtual-time-budget=6000`). Même commande, en changeant le fichier. Attendus :
 
 ```
